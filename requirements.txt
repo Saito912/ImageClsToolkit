@@ -1,0 +1,14 @@
+torch>=2.1.0
+torchvision
+timm
+albumentations
+onnx
+onnxruntime-gpu
+onnx-slim
+PyQt6
+opencv-python
+scikit-learn
+pyyaml
+tqdm
+numpy
+tensorboard

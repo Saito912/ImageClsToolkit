@@ -1,0 +1,106 @@
+# ============================================================
+# 通用图像分类项目配置文件
+# ============================================================
+
+# --- 数据 ---
+data:
+  train_dir: "data/train"          # 训练集目录 (子目录名即类别名)
+  val_dir: "data/val"              # 验证集目录
+  img_size: 224                    # 输入图片尺寸
+  use_letterbox: false             # 是否使用letterbox保持宽高比
+  flip_pairs: []                   # 水平翻转时需要交换的类别对, 如 [["left","right"]]
+
+# --- 增强 ---
+augmentation:
+  enable: true
+  # 几何变换
+  random_affine: true
+  affine_scale: [0.9, 1.1]
+  affine_rotate: 15
+  perspective: true
+  perspective_scale: 0.05
+  padding_crop: true
+  padding_px: 4
+  horizontal_flip: true
+  flip_prob: 0.5
+  vertical_flip: false
+  vflip_prob: 0.5
+  # 模糊 & 噪声
+  motion_blur: true
+  motion_blur_limit: 5
+  gaussian_blur: true
+  gaussian_blur_limit: 5
+  jpeg_compression: true
+  jpeg_quality: [30, 70]
+  gauss_noise: false
+  gauss_noise_var: [10, 50]
+  # 颜色 & 亮度
+  clahe: true
+  sharpen: true
+  color_jitter: true
+  brightness_limit: 0.2
+  contrast_limit: 0.2
+  hue_sat: true
+  hue_shift: 10
+  sat_shift: 15
+  val_shift: 10
+  random_gray: true
+  gray_prob: 0.1
+  # 遮挡
+  coarse_dropout: true
+  dropout_holes: 2
+  dropout_height: [4, 16]
+  dropout_width: [4, 16]
+
+# --- 模型 ---
+model:
+  name: "mobilenetv2_100"          # timm模型名 (mobilenetv2_100, resnet18, resnet50, efficientnet_b0, convnext_tiny, ...)
+  pretrained: true                 # 是否使用预训练权重
+  drop_rate: 0.2                   # Dropout比率 (0表示不使用)
+
+# --- 损失函数 ---
+loss:
+  name: "cross_entropy"            # cross_entropy | arcface | focal
+  label_smoothing: 0.1             # 标签平滑
+  # ArcFace参数
+  arcface_s: 30.0                  # ArcFace scale
+  arcface_m: 0.5                   # ArcFace margin
+  # Focal Loss参数
+  focal_gamma: 2.0                 # Focal Loss gamma
+  focal_alpha: null                # Focal Loss alpha (null=不使用, 列表=每类权重)
+
+# --- 训练 ---
+training:
+  epochs: 100
+  batch_size: 64
+  num_workers: 4
+  # 优化器
+  optimizer: "adamw"               # sgd | adamw
+  lr: 1.0e-3                       # 学习率
+  weight_decay: 5.0e-4
+  momentum: 0.9                    # SGD momentum
+  nesterov: true                   # SGD nesterov
+  # 学习率调度
+  scheduler: "onecycle"            # onecycle | cosine | step
+  warmup_pct: 0.1                  # OneCycleLR warm-up百分比
+  step_size: 30                    # StepLR step_size
+  step_gamma: 0.1                  # StepLR gamma
+  # 训练技巧
+  use_amp: true                    # 混合精度
+  use_ema: true                    # EMA
+  ema_decay: 0.999
+  clip_grad: 5.0                   # 梯度裁剪
+  use_compile: false               # torch.compile
+  # 类别均衡
+  balanced_sampling: true          # 类别均衡采样 (WeightedRandomSampler)
+  # 早停
+  early_stop: 20                   # 早停耐心值 (0=不使用)
+
+# --- 输出 ---
+output:
+  project_name: "exp"              # 实验名称
+  base_dir: "runs"                 # 输出根目录, 自动创建 runs/exp, runs/exp_2, ...
+
+# --- 其他 ---
+seed: 42
+device: "auto"                     # auto | cuda | cpu
